@@ -1,4 +1,5 @@
 import { GitFork, Link, Globe } from "lucide-react";
+import { sanitizeUrl } from "../utils/sanitize";
 
 export default function Footer() {
   return (
@@ -16,8 +17,9 @@ export default function Footer() {
           ].map((s) => (
             <a
               key={s.label}
-              href={s.href}
+              href={sanitizeUrl(s.href)}
               aria-label={s.label}
+              rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-glass-border bg-glass text-slate-400 backdrop-blur-xl transition-colors hover:bg-glass-hover hover:text-white"
             >
               <s.icon size={16} />

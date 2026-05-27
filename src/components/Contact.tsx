@@ -2,15 +2,41 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import { Send, Mail, MapPin, Phone } from "lucide-react";
 import GlassCard from "./GlassCard";
+import { sanitizeText } from "../utils/sanitize";
+
+interface FormData {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+const INITIAL: FormData = { name: "", email: "", subject: "", message: "" };
 
 export default function Contact() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
   const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState<FormData>(INITIAL);
+
+  const update = (field: keyof FormData) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const safe: FormData = {
+      name: sanitizeText(form.name),
+      email: sanitizeText(form.email),
+      subject: sanitizeText(form.subject),
+      message: sanitizeText(form.message),
+    };
+
+    console.log("[Contact] sanitized payload:", safe);
+
     setSubmitted(true);
+    setForm(INITIAL);
     setTimeout(() => setSubmitted(false), 3000);
   };
 
@@ -87,6 +113,9 @@ export default function Contact() {
                       id="name"
                       type="text"
                       required
+                      maxLength={100}
+                      value={form.name}
+                      onChange={update("name")}
                       placeholder="John Doe"
                       className="w-full rounded-xl border border-glass-border bg-glass px-4 py-3 text-sm text-white placeholder-slate-600 outline-none backdrop-blur-xl transition-colors focus:border-accent-light"
                     />
@@ -102,6 +131,9 @@ export default function Contact() {
                       id="email"
                       type="email"
                       required
+                      maxLength={254}
+                      value={form.email}
+                      onChange={update("email")}
                       placeholder="john@example.com"
                       className="w-full rounded-xl border border-glass-border bg-glass px-4 py-3 text-sm text-white placeholder-slate-600 outline-none backdrop-blur-xl transition-colors focus:border-accent-light"
                     />
@@ -119,6 +151,9 @@ export default function Contact() {
                     id="subject"
                     type="text"
                     required
+                    maxLength={200}
+                    value={form.subject}
+                    onChange={update("subject")}
                     placeholder="Project inquiry"
                     className="w-full rounded-xl border border-glass-border bg-glass px-4 py-3 text-sm text-white placeholder-slate-600 outline-none backdrop-blur-xl transition-colors focus:border-accent-light"
                   />
@@ -135,6 +170,9 @@ export default function Contact() {
                     id="message"
                     required
                     rows={5}
+                    maxLength={2000}
+                    value={form.message}
+                    onChange={update("message")}
                     placeholder="Tell me about your project..."
                     className="w-full resize-none rounded-xl border border-glass-border bg-glass px-4 py-3 text-sm text-white placeholder-slate-600 outline-none backdrop-blur-xl transition-colors focus:border-accent-light"
                   />
